@@ -15,7 +15,7 @@ class FilmController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Film::with(['country', 'categories']);
+        $query = Film::with(['country', 'categories', 'ratings']);
 
         // Фильтрация по стране
         if ($request->filled('country_id')) {

@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\CategoryFilmController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FilmController;
+use App\Http\Controllers\Admin\RatingFilmController;
+use App\Http\Controllers\Admin\ReviewFilmController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'index'])->name('admin.login');
@@ -41,5 +44,21 @@ Route::middleware('auth:admin')->group(function () {
         Route::post('/', [CategoryFilmController::class, 'store'])->name('store');
         Route::delete('/{categoryFilm}', [CategoryFilmController::class, 'destroy'])->name('destroy');
     });
+    
+    // Users management
+    Route::resource('users', UserController::class, [
+        'as' => 'admin',
+        'except' => ['create', 'store', 'edit', 'update', 'show']
+    ]);
+    Route::post('/users/{id}/restore', [UserController::class, 'restore'])->name('admin.users.restore');
+    
+    // Reviews management
+    Route::get('/reviews', [ReviewFilmController::class, 'index'])->name('admin.reviews.index');
+    Route::patch('/reviews/{review}/approve', [ReviewFilmController::class, 'approve'])->name('admin.reviews.approve');
+    Route::delete('/reviews/{review}', [ReviewFilmController::class, 'destroy'])->name('admin.reviews.destroy');
+    
+    // Ratings management
+    Route::get('/ratings', [RatingFilmController::class, 'index'])->name('admin.ratings.index');
+    Route::delete('/ratings/{rating}', [RatingFilmController::class, 'destroy'])->name('admin.ratings.destroy');
 });
 

@@ -92,6 +92,7 @@
                     <th style="width: 80px;">Год</th>
                     <th style="width: 100px;">Длительность</th>
                     <th style="width: 60px;">Возраст</th>
+                    <th style="width: 140px; text-align: center;">Рейтинг</th>
                     <th style="width: 250px; text-align: center;">Действия</th>
                 </tr>
             </thead>
@@ -139,6 +140,25 @@
                     <td>{{ $film->duration }} мин.</td>
                     <td>{{ $film->age }}+</td>
                     <td style="text-align: center;">
+                        @php
+                        $ratingsCount = $film->ratings->count();
+                        $averageRating = $ratingsCount > 0
+                        ? round($film->ratings->avg('ball'), 1)
+                        : 0;
+                        @endphp
+                        @if($ratingsCount > 0)
+                        <div class="rating-display">
+                            <div class="rating-value">{{ number_format($averageRating, 1, '.', '') }}</div>
+                            <div class="rating-count">{{ number_format($ratingsCount, 0, '.', ' ') }}</div>
+                        </div>
+                        @else
+                        <div class="rating-display no-rating">
+                            <div class="rating-value">—</div>
+                            <div class="rating-count">Нет оценок</div>
+                        </div>
+                        @endif
+                    </td>
+                    <td style="text-align: center;">
                         <a href="{{ route('admin.category-films.index', $film) }}" class="btn btn-sm" style="background: #4facfe; color: white;">
                             📁 Жанры
                         </a>
@@ -179,6 +199,54 @@
 
 @push('styles')
 <style>
+    /* Rating Display */
+    .rating-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        min-width: 120px;
+    }
+
+    .rating-value {
+        font-size: 24px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #d4af37 0%, #f4c430 50%, #d4af37 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        color: #d4af37;
+        line-height: 1.2;
+        position: relative;
+        display: inline-block;
+        text-shadow: 0 2px 4px rgba(212, 175, 55, 0.3);
+    }
+
+    .rating-count {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .rating-display.no-rating .rating-value {
+        font-size: 20px;
+        color: #cbd5e0;
+        -webkit-text-fill-color: #cbd5e0;
+        background: none;
+    }
+
+    .rating-display.no-rating .rating-value::before,
+    .rating-display.no-rating .rating-value::after {
+        display: none;
+    }
+
+    .rating-display.no-rating .rating-count {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
     /* Pagination container */
     nav[role="navigation"] {
         display: flex;
@@ -229,6 +297,16 @@
             padding: 0 10px;
             font-size: 13px;
         }
+
+        .rating-display {
+            min-width: 100px;
+            padding: 6px 8px;
+        }
+
+        .rating-value {
+            font-size: 20px;
+        }
+
     }
 </style>
 @endpush
