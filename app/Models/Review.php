@@ -20,7 +20,7 @@ class Review extends Model
     protected function casts(): array
     {
         return [
-            'is_approved' => 'boolean',
+            'is_approved' => 'integer',
         ];
     }
 
